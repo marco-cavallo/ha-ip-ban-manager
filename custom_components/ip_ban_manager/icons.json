@@ -1,0 +1,38 @@
+{
+  "entity": {
+    "sensor": {
+      "failed": {
+        "default": "mdi:account-alert-outline"
+      },
+      "banned": {
+        "default": "mdi:shield-lock-outline"
+      },
+      "trusted": {
+        "default": "mdi:account-check-outline"
+      },
+      "last_failed": {
+        "default": "mdi:login-variant"
+      }
+    }
+  },
+  "services": {
+    "ban_ip": {
+      "service": "mdi:shield-lock"
+    },
+    "unban_ip": {
+      "service": "mdi:shield-lock-open"
+    },
+    "ban_all_failed": {
+      "service": "mdi:shield-lock"
+    },
+    "dismiss_failed": {
+      "service": "mdi:eye-off-outline"
+    },
+    "clear_failed": {
+      "service": "mdi:broom"
+    },
+    "unban_trusted": {
+      "service": "mdi:account-lock-open"
+    }
+  }
+}

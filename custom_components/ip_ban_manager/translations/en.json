@@ -1,0 +1,162 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "IP Ban Manager",
+        "description": "Collects failed logins to Home Assistant and lets you ban them, without restarting. Home Assistant's own ban must be enabled (Settings → System → Network → IP ban).",
+        "data": {
+          "auto_unban": "Never ban your own users",
+          "trusted_days": "Trust a user's IP for",
+          "protect_local": "Protect the home network",
+          "always_allowed": "Always allowed IPs",
+          "panel": "Show the panel in the sidebar"
+        },
+        "data_description": {
+          "auto_unban": "Users' IPs (successful logins), the home network and the always-allowed IPs are never banned, and are unbanned at once if they end up banned.",
+          "trusted_days": "Days an IP stays trusted after the last successful login.",
+          "protect_local": "Private addresses (192.168.x.x, 10.x.x.x…) are never banned. Keep it on if from home you reach Home Assistant through the router (hairpin NAT): banning the router would lock out the whole house.",
+          "always_allowed": "Single IPs or networks (CIDR, for example 203.0.113.0/24) that must never be banned.",
+          "panel": "Admin users only."
+        }
+      }
+    },
+    "error": {
+      "invalid_ip": "One of the values is not a valid IP address or network"
+    },
+    "abort": {
+      "single_instance_allowed": "IP Ban Manager is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "IP Ban Manager",
+        "description": "Collects failed logins to Home Assistant and lets you ban them, without restarting. Home Assistant's own ban must be enabled (Settings → System → Network → IP ban).",
+        "data": {
+          "auto_unban": "Never ban your own users",
+          "trusted_days": "Trust a user's IP for",
+          "protect_local": "Protect the home network",
+          "always_allowed": "Always allowed IPs",
+          "panel": "Show the panel in the sidebar"
+        },
+        "data_description": {
+          "auto_unban": "Users' IPs (successful logins), the home network and the always-allowed IPs are never banned, and are unbanned at once if they end up banned.",
+          "trusted_days": "Days an IP stays trusted after the last successful login.",
+          "protect_local": "Private addresses (192.168.x.x, 10.x.x.x…) are never banned. Keep it on if from home you reach Home Assistant through the router (hairpin NAT): banning the router would lock out the whole house.",
+          "always_allowed": "Single IPs or networks (CIDR, for example 203.0.113.0/24) that must never be banned.",
+          "panel": "Admin users only."
+        }
+      }
+    },
+    "error": {
+      "invalid_ip": "One of the values is not a valid IP address or network"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "failed": {
+        "name": "Failed logins",
+        "unit_of_measurement": "IPs"
+      },
+      "banned": {
+        "name": "Banned IPs",
+        "unit_of_measurement": "IPs"
+      },
+      "trusted": {
+        "name": "Trusted IPs",
+        "unit_of_measurement": "IPs"
+      },
+      "last_failed": {
+        "name": "Last failed login"
+      }
+    }
+  },
+  "services": {
+    "ban_ip": {
+      "name": "Ban IP",
+      "description": "Bans an IP address at once, without restarting.",
+      "fields": {
+        "ip": {
+          "name": "IP address",
+          "description": "Address to ban."
+        },
+        "force": {
+          "name": "Even if trusted",
+          "description": "Also ban a trusted IP (it is removed from the trusted ones)."
+        }
+      }
+    },
+    "unban_ip": {
+      "name": "Unban IP",
+      "description": "Removes an IP address from the ban, without restarting.",
+      "fields": {
+        "ip": {
+          "name": "IP address",
+          "description": "Address to unban."
+        }
+      }
+    },
+    "ban_all_failed": {
+      "name": "Ban all failed logins",
+      "description": "Bans every IP with failed logins that is not ignored or protected.",
+      "fields": {}
+    },
+    "dismiss_failed": {
+      "name": "Ignore failed login",
+      "description": "Hides an IP from the failed logins (it comes back if it tries again).",
+      "fields": {
+        "ip": {
+          "name": "IP address",
+          "description": "Address to ignore."
+        }
+      }
+    },
+    "clear_failed": {
+      "name": "Clear failed logins",
+      "description": "Empties the failed login list (banned IPs are kept).",
+      "fields": {}
+    },
+    "unban_trusted": {
+      "name": "Unban trusted IPs",
+      "description": "Unbans the trusted IPs, the home network and the always allowed IPs that are banned, even if automatic unban is off. Returns the unbanned IPs."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "IP Ban Manager is not loaded (or it is reloading)"
+    },
+    "ban_disabled": {
+      "message": "Home Assistant's IP ban is disabled: enable it in Settings → System → Network"
+    },
+    "invalid_ip": {
+      "message": "Invalid IP address: {ip}"
+    },
+    "protected_loopback": {
+      "message": "{ip} is the server's own address: it cannot be banned"
+    },
+    "protected_supervisor": {
+      "message": "{ip} is the Home Assistant Supervisor: it cannot be banned"
+    },
+    "protected_allowed": {
+      "message": "{ip} is one of the always allowed IPs"
+    },
+    "protected_local": {
+      "message": "{ip} is a home network address, protected by the options"
+    },
+    "protected_trusted": {
+      "message": "{ip} is a trusted IP (recent successful login): it would be unbanned at once"
+    },
+    "automation_exists": {
+      "message": "The automation already exists"
+    },
+    "notify_unavailable": {
+      "message": "Notification not available: {notify}"
+    },
+    "automations_not_list": {
+      "message": "automations.yaml is not a list: create the automation by hand"
+    },
+    "automation_not_loaded": {
+      "message": "Automation written but not loaded: check that automations.yaml is included in the configuration"
+    }
+  }
+}

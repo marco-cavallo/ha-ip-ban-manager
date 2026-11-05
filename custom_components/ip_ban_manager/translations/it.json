@@ -1,0 +1,162 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "IP Ban Manager",
+        "description": "Raccoglie i tentativi di accesso falliti a Home Assistant e permette di bannarli, senza riavviare. Deve essere attivo il ban di Home Assistant (Impostazioni → Sistema → Rete → Ban IP).",
+        "data": {
+          "auto_unban": "Non bannare mai i propri utenti",
+          "trusted_days": "Fidati dell'IP di un utente per",
+          "protect_local": "Proteggi la rete di casa",
+          "always_allowed": "IP sempre consentiti",
+          "panel": "Mostra il pannello nella barra laterale"
+        },
+        "data_description": {
+          "auto_unban": "Gli IP degli utenti (accessi riusciti), la rete di casa e gli IP sempre consentiti non vengono mai bannati, e se finiscono nel ban vengono sbloccati subito.",
+          "trusted_days": "Giorni in cui un IP resta fidato dopo l'ultimo accesso riuscito.",
+          "protect_local": "Gli indirizzi privati (192.168.x.x, 10.x.x.x…) non vengono mai bannati. Lascialo attivo se da casa arrivi a Home Assistant passando dal router (hairpin NAT): bannare il router chiuderebbe fuori tutta la casa.",
+          "always_allowed": "IP singoli o reti (CIDR, per esempio 203.0.113.0/24) che non devono mai essere bannati.",
+          "panel": "Solo per gli amministratori."
+        }
+      }
+    },
+    "error": {
+      "invalid_ip": "Uno dei valori non è un indirizzo IP o una rete validi"
+    },
+    "abort": {
+      "single_instance_allowed": "IP Ban Manager è già configurato"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "IP Ban Manager",
+        "description": "Raccoglie i tentativi di accesso falliti a Home Assistant e permette di bannarli, senza riavviare. Deve essere attivo il ban di Home Assistant (Impostazioni → Sistema → Rete → Ban IP).",
+        "data": {
+          "auto_unban": "Non bannare mai i propri utenti",
+          "trusted_days": "Fidati dell'IP di un utente per",
+          "protect_local": "Proteggi la rete di casa",
+          "always_allowed": "IP sempre consentiti",
+          "panel": "Mostra il pannello nella barra laterale"
+        },
+        "data_description": {
+          "auto_unban": "Gli IP degli utenti (accessi riusciti), la rete di casa e gli IP sempre consentiti non vengono mai bannati, e se finiscono nel ban vengono sbloccati subito.",
+          "trusted_days": "Giorni in cui un IP resta fidato dopo l'ultimo accesso riuscito.",
+          "protect_local": "Gli indirizzi privati (192.168.x.x, 10.x.x.x…) non vengono mai bannati. Lascialo attivo se da casa arrivi a Home Assistant passando dal router (hairpin NAT): bannare il router chiuderebbe fuori tutta la casa.",
+          "always_allowed": "IP singoli o reti (CIDR, per esempio 203.0.113.0/24) che non devono mai essere bannati.",
+          "panel": "Solo per gli amministratori."
+        }
+      }
+    },
+    "error": {
+      "invalid_ip": "Uno dei valori non è un indirizzo IP o una rete validi"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "failed": {
+        "name": "Accessi falliti",
+        "unit_of_measurement": "IP"
+      },
+      "banned": {
+        "name": "IP bannati",
+        "unit_of_measurement": "IP"
+      },
+      "trusted": {
+        "name": "IP fidati",
+        "unit_of_measurement": "IP"
+      },
+      "last_failed": {
+        "name": "Ultimo accesso fallito"
+      }
+    }
+  },
+  "services": {
+    "ban_ip": {
+      "name": "Banna IP",
+      "description": "Banna subito un indirizzo IP, senza riavviare.",
+      "fields": {
+        "ip": {
+          "name": "Indirizzo IP",
+          "description": "Indirizzo da bannare."
+        },
+        "force": {
+          "name": "Anche se fidato",
+          "description": "Banna anche un IP fidato (viene tolto dai fidati)."
+        }
+      }
+    },
+    "unban_ip": {
+      "name": "Sblocca IP",
+      "description": "Toglie un indirizzo IP dal ban, senza riavviare.",
+      "fields": {
+        "ip": {
+          "name": "Indirizzo IP",
+          "description": "Indirizzo da sbloccare."
+        }
+      }
+    },
+    "ban_all_failed": {
+      "name": "Banna tutti gli accessi falliti",
+      "description": "Banna tutti gli IP con accessi falliti non ignorati e non protetti.",
+      "fields": {}
+    },
+    "dismiss_failed": {
+      "name": "Ignora accesso fallito",
+      "description": "Nasconde un IP dagli accessi falliti (ricompare se ci riprova).",
+      "fields": {
+        "ip": {
+          "name": "Indirizzo IP",
+          "description": "Indirizzo da ignorare."
+        }
+      }
+    },
+    "clear_failed": {
+      "name": "Svuota accessi falliti",
+      "description": "Svuota l'elenco degli accessi falliti (gli IP bannati restano).",
+      "fields": {}
+    },
+    "unban_trusted": {
+      "name": "Sblocca IP fidati",
+      "description": "Sblocca gli IP fidati, della rete di casa e sempre consentiti finiti nel ban, anche con lo sblocco automatico spento. Restituisce gli IP sbloccati."
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "IP Ban Manager non è caricato (o si sta ricaricando)"
+    },
+    "ban_disabled": {
+      "message": "Il ban IP di Home Assistant è disattivato: attivalo in Impostazioni → Sistema → Rete"
+    },
+    "invalid_ip": {
+      "message": "Indirizzo IP non valido: {ip}"
+    },
+    "protected_loopback": {
+      "message": "{ip} è l'indirizzo locale del server: non si può bannare"
+    },
+    "protected_supervisor": {
+      "message": "{ip} è il Supervisor di Home Assistant: non si può bannare"
+    },
+    "protected_allowed": {
+      "message": "{ip} è tra gli IP sempre consentiti"
+    },
+    "protected_local": {
+      "message": "{ip} è un indirizzo della rete di casa, protetto dalle opzioni"
+    },
+    "protected_trusted": {
+      "message": "{ip} è un IP fidato (accesso riuscito di recente): verrebbe sbloccato subito"
+    },
+    "automation_exists": {
+      "message": "L'automazione esiste già"
+    },
+    "notify_unavailable": {
+      "message": "Notifica non disponibile: {notify}"
+    },
+    "automations_not_list": {
+      "message": "automations.yaml non è un elenco: crea l'automazione a mano"
+    },
+    "automation_not_loaded": {
+      "message": "Automazione scritta ma non caricata: controlla che automations.yaml sia incluso nella configurazione"
+    }
+  }
+}
