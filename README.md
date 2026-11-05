@@ -1,4 +1,4 @@
-# IP Ban Manager
+<p align="center"><img src="https://raw.githubusercontent.com/marco-cavallo/ha-ip-ban-manager/main/images/banner.png" alt="IP Ban Manager" width="100%"></p>
 
 **English** · [Italiano](README.it.md)
 
@@ -20,6 +20,13 @@ Home Assistant can ban an IP after too many failed logins, but it keeps no histo
 - your own users are never locked out: IPs used for a successful login in the last days, the home network and the always-allowed IPs are not banned, and are unbanned at once if they end up banned anyway.
 
 No cloud service, no Python dependencies.
+
+## Screenshots
+
+<p align="center"><img src="https://raw.githubusercontent.com/marco-cavallo/ha-ip-ban-manager/main/images/ipban-panel.png" alt="The IP Bans panel: failed logins to decide on, banned IPs and your users' trusted IPs." width="100%"></p>
+<p align="center"><em>The IP Bans panel: failed logins to decide on, banned IPs and your users' trusted IPs.</em></p>
+
+<sub>Screenshots taken with demo data.</sub>
 
 ## Requirements
 

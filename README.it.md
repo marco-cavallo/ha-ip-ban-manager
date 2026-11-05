@@ -1,4 +1,4 @@
-# IP Ban Manager
+<p align="center"><img src="https://raw.githubusercontent.com/marco-cavallo/ha-ip-ban-manager/main/images/banner.png" alt="IP Ban Manager" width="100%"></p>
 
 [English](README.md) · **Italiano**
 
@@ -20,6 +20,13 @@ Home Assistant sa bannare un IP dopo troppi accessi falliti, ma non conserva lo 
 - i tuoi utenti non restano mai chiusi fuori: gli IP usati per un accesso riuscito negli ultimi giorni, la rete di casa e gli IP sempre consentiti non vengono bannati, e se finiscono comunque nel ban vengono sbloccati subito.
 
 Nessun servizio cloud, nessuna dipendenza Python.
+
+## Schermate
+
+<p align="center"><img src="https://raw.githubusercontent.com/marco-cavallo/ha-ip-ban-manager/main/images/ipban-panel.png" alt="Il pannello Ban IP: accessi falliti da decidere, IP bannati e IP fidati dei tuoi utenti." width="100%"></p>
+<p align="center"><em>Il pannello Ban IP: accessi falliti da decidere, IP bannati e IP fidati dei tuoi utenti.</em></p>
+
+<sub>Schermate fatte con dati di esempio.</sub>
 
 ## Requisiti
 
