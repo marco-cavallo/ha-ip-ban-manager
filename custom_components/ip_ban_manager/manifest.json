@@ -1,7 +1,7 @@
 {
   "domain": "ip_ban_manager",
   "name": "IP Ban Manager",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "after_dependencies": ["hassio", "system_log"],
   "codeowners": ["@marco-cavallo"],
   "config_flow": true,

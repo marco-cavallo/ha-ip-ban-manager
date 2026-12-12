@@ -44,7 +44,6 @@ import os
 import re
 from typing import Any
 
-from aiohttp import ClientError, ClientTimeout
 from homeassistant.components.http.ban import (
     KEY_BAN_MANAGER,
     KEY_FAILED_LOGIN_ATTEMPTS,
@@ -54,7 +53,6 @@ from homeassistant.components.http.ban import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.hassio import get_supervisor_ip, is_hassio
@@ -99,7 +97,7 @@ _FAILED_RE = re.compile(
 _BANNED_RE = re.compile(r"^Banned IP (?P<ip>\S+) for too many login attempts")
 # Una riga del log di sistema (journal) letta dal Supervisor.
 _JOURNAL_RE = re.compile(
-    r"^(?P<ts>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+) WARNING \([^)]*\) "
+    r"^(?P<ts>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+(?:[+-]\d{2}:?\d{2}|Z)?) WARNING \([^)]*\) "
     r"\[homeassistant\.components\.http\.ban\] (?P<msg>.*)$"
 )
 _ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
@@ -301,9 +299,7 @@ class BanManager:
         Sono quelli di prima dell'installazione e quelli durante un riavvio.
         Solo su Home Assistant OS / Supervised, dove il log sta nel journal.
         """
-        supervisor = os.environ.get("SUPERVISOR")
-        token = os.environ.get("SUPERVISOR_TOKEN")
-        if not supervisor or not token:
+        if not is_hassio(self.hass):
             return
         # Una volta per avvio di HA: dopo, i tentativi li vede il gestore del log.
         # Rileggere tutto il log a ogni ricarica delle opzioni la rallenterebbe.
@@ -311,24 +307,34 @@ class BanManager:
         if self.hass.data.get(flag):
             return
         self.hass.data[flag] = True
-        session = async_get_clientsession(self.hass)
+        # Passa dal client ufficiale dell'integrazione Supervisor (socket Unix):
+        # usare il token del Supervisor via HTTP è deprecato e smette di
+        # funzionare con Home Assistant 2027.6.
         try:
-            async with session.get(
-                f"http://{supervisor}/core/logs",
-                headers={
-                    "Authorization": f"Bearer {token}",
-                    "Accept": "text/plain",
-                    "Range": f"entries=:-{_JOURNAL_LINES}:",
-                },
-                timeout=ClientTimeout(total=30),
-            ) as resp:
-                if resp.status != 200:
-                    _LOGGER.debug("Log di sistema non leggibile: HTTP %s", resp.status)
-                    return
-                text = await resp.text(errors="replace")
-        except (ClientError, TimeoutError) as err:
+            from aiohasupervisor import SupervisorError
+            from aiohasupervisor.models import LogsOptions
+            from homeassistant.components.hassio import get_supervisor_client
+        except ImportError as err:
+            _LOGGER.debug("Client del Supervisor non disponibile: %s", err)
+            return
+        try:
+            client = get_supervisor_client(self.hass)
+            lines: list[str] = []
+            async with asyncio.timeout(60):
+                iterator = await client.homeassistant.logs(
+                    LogsOptions(range=f"entries=:-{_JOURNAL_LINES}:", no_colors=True),
+                    read_timeout=30,
+                )
+                try:
+                    async for line in iterator:
+                        lines.append(line)
+                finally:
+                    iterator.close()
+        except (KeyError, AttributeError, TypeError, SupervisorError, TimeoutError) as err:
+            # AttributeError/TypeError: aiohasupervisor troppo vecchio (HA meno recente).
             _LOGGER.debug("Log di sistema non leggibile: %s", err)
             return
+        text = "\n".join(lines)
 
         found = banned = 0
         for line in text.splitlines():
@@ -340,8 +346,11 @@ class BanManager:
             local = dt_util.parse_datetime(match["ts"])
             if local is None:
                 continue
-            # Il log è nell'ora locale di Home Assistant.
-            created = local.replace(tzinfo=dt_util.get_default_time_zone()).timestamp()
+            # Le versioni recenti scrivono il fuso orario; quelle vecchie no,
+            # e allora l'orario è nell'ora locale di Home Assistant.
+            if local.tzinfo is None:
+                local = local.replace(tzinfo=dt_util.get_default_time_zone())
+            created = local.timestamp()
             if created <= self._seen_until:
                 continue
             message = match["msg"]
