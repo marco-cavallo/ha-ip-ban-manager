@@ -57,6 +57,15 @@ _TEXT = {
         "title": "IPs unbanned",
         "message": "unbanned automatically",
     },
+    "ru": {
+        "alias": "IP Ban Manager - Разблокировка доверенных IP",
+        "description": (
+            "Создано IP Ban Manager. Разблокирует IP ваших пользователей (недавние успешные"
+            " входы), домашнюю сеть и всегда разрешённые IP, если они попали в бан."
+        ),
+        "title": "IP разблокированы",
+        "message": "разблокированы автоматически",
+    },
 }
 
 
@@ -90,7 +99,8 @@ def notify_targets(hass: HomeAssistant) -> list[str]:
 
 
 def _build(lang: str, notify: str | None) -> dict[str, Any]:
-    text = _TEXT["it" if lang.startswith("it") else "en"]
+    code = (lang or "en").split("-")[0].lower()
+    text = _TEXT.get(code, _TEXT["en"])
     actions: list[dict[str, Any]] = [
         {"action": f"{DOMAIN}.unban_trusted", "response_variable": "risultato"},
     ]

@@ -23,7 +23,7 @@ from typing import Final
 DOMAIN: Final = "ip_ban_manager"
 INTEGRATION_NAME: Final = "IP Ban Manager"
 AUTHOR: Final = "Marco Cavallo"
-VERSION: Final = "0.3.0"
+VERSION: Final = "0.3.1"
 
 # Opzioni
 CONF_TRUSTED_DAYS: Final = "trusted_days"
@@ -67,7 +67,7 @@ EVENT_UNBANNED: Final = f"{DOMAIN}_unbanned"
 
 PANEL_URL_PATH: Final = "ip-ban-manager"
 # Il titolo nella barra laterale segue la lingua di Home Assistant.
-PANEL_TITLES: Final = {"it": "Ban IP", "en": "IP Bans"}
+PANEL_TITLES: Final = {"it": "Ban IP", "en": "IP Bans", "ru": "Блокировка IP"}
 PANEL_ICON: Final = "mdi:shield-lock-outline"
 PANEL_COMPONENT: Final = "ip-ban-manager-panel"
 PANEL_MODULE_URL: Final = f"/{DOMAIN}_static/panel.js"
