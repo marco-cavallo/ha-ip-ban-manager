@@ -1,6 +1,6 @@
 <p align="center"><img src="https://raw.githubusercontent.com/marco-cavallo/ha-ip-ban-manager/main/images/banner.png" alt="IP Ban Manager" width="100%"></p>
 
-**English** · [Italiano](README.it.md)
+**English** · [Italiano](README.it.md) · [Русский](README.ru.md)
 
 *Home Assistant integration that records failed logins and lets you ban and unban IP addresses without restarting.*
 
@@ -67,7 +67,7 @@ Events: `ip_ban_manager_failed_login`, `ip_ban_manager_banned`, `ip_ban_manager_
 
 ## Languages
 
-English and Italian; other languages fall back to English.
+English, Italian and Russian; other languages fall back to English.
 
 ## Installation
 
